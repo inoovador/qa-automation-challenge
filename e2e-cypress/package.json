@@ -1,0 +1,19 @@
+{
+  "name": "e2e-cypress-saucedemo",
+  "version": "1.0.0",
+  "description": "Prueba E2E del flujo de compra en saucedemo.com (Cypress + TypeScript, arquitectura hexagonal)",
+  "scripts": {
+    "test": "cypress run",
+    "test:headed": "cypress run --headed",
+    "open": "cypress open",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["qa", "automation", "e2e", "cypress", "typescript", "hexagonal", "saucedemo"],
+  "author": "Peter Zavala",
+  "license": "MIT",
+  "devDependencies": {
+    "cypress": "^14.5.1",
+    "cypress-mochawesome-reporter": "^3.8.2",
+    "typescript": "^5.6.3"
+  }
+}

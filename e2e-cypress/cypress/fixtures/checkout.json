@@ -1,0 +1,15 @@
+{
+  "user": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "products": [
+    { "sku": "sauce-labs-backpack", "name": "Sauce Labs Backpack" },
+    { "sku": "sauce-labs-bike-light", "name": "Sauce Labs Bike Light" }
+  ],
+  "buyer": {
+    "firstName": "Peter",
+    "lastName": "Zavala",
+    "postalCode": "15001"
+  }
+}

@@ -1,0 +1,52 @@
+Conclusiones - Ejercicio de APIs (PetStore Swagger v2)
+
+
+Resultado
+
+Los 2 escenarios pasan (Tests run: 2, Failures: 0) en unos 5 segundos. El
+ciclo CRUD de la mascota (crear, consultar, actualizar a "sold", consultar
+por estatus y eliminar) se ejecuta correctamente contra la API real.
+
+
+Hallazgos
+
+petstore.swagger.io es una API de demostración cuyo catálogo es compartido y
+eventualmente consistente. El endpoint findByStatus devuelve el catálogo
+global de muchos usuarios, así que no es fiable esperar que "nuestra" mascota
+aparezca de inmediato en ese arreglo. Por eso la verificación del estatus
+"sold" se hace de forma autoritativa con GET /pet/{id}, mientras que en
+findByStatus se valida que el filtro funciona: el arreglo no es vacío y cada
+elemento tiene status = sold.
+
+Por la misma naturaleza del servicio, un GET inmediato tras un POST o un PUT
+puede responder con latencia. Configuré "retry until" para reintentar las
+lecturas y evitar falsos negativos.
+
+Cerré el ciclo CRUD con DELETE /pet/{id} y un caso negativo (GET del id
+eliminado, que devuelve 404). Es la única verificación de camino negativo de
+la suite.
+
+
+Decisiones de diseño
+
+Apliqué una separación por capas (ports & adapters) sobre Karate:
+
+  - La capa de aplicación (pet-crud.feature) describe el caso de uso en
+    lenguaje de negocio y orquesta; no contiene detalles de HTTP.
+  - El adaptador (pet-api-client.feature) encapsula cada llamada HTTP como
+    una operación reutilizable, invocada por su tag.
+  - El dominio (pet-factory.js) construye la entidad y sus reglas.
+
+Así, los cambios en el contrato HTTP quedan aislados en el adaptador.
+
+Elegí Karate por su sintaxis declarativa, que junta la prueba, las
+aserciones y la documentación legible, y porque genera el reporte HTML sin
+configuración extra. El id de la mascota se genera por ejecución para evitar
+colisiones, y la respuesta de creación se valida también contra un schema.
+
+
+Posibles mejoras
+
+  - Más casos negativos: POST con body inválido, status no permitido, API key.
+  - Parametrización con Scenario Outline para varias combinaciones de entrada.
+  - Ejecución en paralelo e integración en CI con publicación del reporte.

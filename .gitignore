@@ -1,0 +1,14 @@
+# dependencies / build artifacts
+**/node_modules/
+**/target/
+
+# cypress runtime output
+e2e-cypress/cypress/reports/
+e2e-cypress/cypress/screenshots/
+e2e-cypress/cypress/videos/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

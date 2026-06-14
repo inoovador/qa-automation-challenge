@@ -1,0 +1,52 @@
+Conclusiones - Ejercicio E2E (saucedemo.com)
+
+
+Resultado
+
+La prueba pasa (1 passing) en unos 4 segundos. El flujo completo de compra
+(login, agregar dos productos, ver el carrito, llenar el formulario y
+finalizar) se ejecuta de forma estable. La confirmación final se valida
+comprobando que la cabecera contenga "THANK YOU FOR YOUR ORDER" (el texto
+real del sitio es "Thank you for your order!").
+
+
+Hallazgos
+
+saucedemo.com expone atributos data-test en sus elementos, lo que permite
+localizadores estables e independientes del estilo y reduce la fragilidad de
+la automatización. Usé esos selectores en todas las pantallas.
+
+El usuario standard_user se comporta de forma consistente. El sitio ofrece
+otros usuarios de prueba con comportamientos anómalos (problem_user,
+performance_glitch_user, error_user, visual_user) que serían buenos
+candidatos para escenarios negativos o de regresión visual más adelante.
+
+La validación del carrito no solo comprueba la cantidad de ítems (2), sino
+también que estén presentes los productos esperados por su nombre.
+
+
+Decisiones de diseño
+
+Aplicé arquitectura hexagonal en TypeScript: el dominio (entidades) y la
+aplicación (el caso de uso) no dependen de Cypress, solo del puerto ShopPort.
+Un único adaptador (SauceDemoShopAdapter) implementa ese puerto y concentra
+todo el conocimiento de Cypress y de los selectores. El test actúa como
+composition root e inyecta el adaptador en el caso de uso. Así, un cambio de
+UI o de driver afecta solo al adaptador.
+
+Otras decisiones:
+
+  - TypeScript en modo strict, con un script de typecheck (tsc --noEmit).
+  - Aserciones de URL en cada cambio de página.
+  - Limpieza de cookies y localStorage antes de cada prueba: saucedemo
+    guarda el carrito en localStorage, así evito falsos negativos al
+    re-ejecutar dentro de la misma sesión del navegador.
+  - Datos de prueba en un fixture JSON, sin valores hardcodeados en el test.
+  - Reporte Mochawesome con capturas automáticas ante fallos.
+
+
+Posibles mejoras
+
+  - Escenarios negativos: login inválido, checkout con campos vacíos.
+  - Pruebas con los usuarios anómalos del sitio.
+  - Ejecución en CI (GitHub Actions) y matriz multi-navegador.
